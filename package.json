@@ -41,7 +41,7 @@
     "url": ""
   },
   "author": "anith <60171262+ani-th@users.noreply.github.com>",
-  "license": "",
+  "license": "MIT",
   "files": [
     "README.md",
     "dist",
