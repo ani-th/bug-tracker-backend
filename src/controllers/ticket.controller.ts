@@ -16,14 +16,45 @@ import {
   del,
   requestBody,
   response,
+  HttpErrors,
 } from '@loopback/rest';
 import {Ticket} from '../models';
 import {TicketRepository} from '../repositories';
 
 export class TicketController {
+  private validateTags(tags?: string[]) {
+    if (!tags) return;
+
+    const allowed = [
+      'Bug',
+      'Feature',
+      'Documentation',
+      'Enhancement',
+      'Question',
+      'Frontend',
+      'Backend',
+      'API',
+      'UI',
+      'UX',
+    ];
+
+    // Duplicate check
+    const duplicates = new Set(tags).size !== tags.length;
+    if (duplicates) {
+      throw new HttpErrors.BadRequest('Invalid tags');
+    }
+
+    // Invalid tag check
+    for (const t of tags) {
+      if (!allowed.includes(t)) {
+        throw new HttpErrors.BadRequest('Invalid tags');
+      }
+    }
+  }
+
   constructor(
     @repository(TicketRepository)
-    public ticketRepository : TicketRepository,
+    public ticketRepository: TicketRepository,
   ) {}
 
   @post('/tickets')
@@ -44,6 +75,7 @@ export class TicketController {
     })
     ticket: Omit<Ticket, 'id'>,
   ): Promise<Ticket> {
+    this.validateTags(ticket.tags);
     return this.ticketRepository.create(ticket);
   }
 
@@ -52,9 +84,7 @@ export class TicketController {
     description: 'Ticket model count',
     content: {'application/json': {schema: CountSchema}},
   })
-  async count(
-    @param.where(Ticket) where?: Where<Ticket>,
-  ): Promise<Count> {
+  async count(@param.where(Ticket) where?: Where<Ticket>): Promise<Count> {
     return this.ticketRepository.count(where);
   }
 
@@ -70,9 +100,7 @@ export class TicketController {
       },
     },
   })
-  async find(
-    @param.filter(Ticket) filter?: Filter<Ticket>,
-  ): Promise<Ticket[]> {
+  async find(@param.filter(Ticket) filter?: Filter<Ticket>): Promise<Ticket[]> {
     return this.ticketRepository.find(filter);
   }
 
@@ -106,7 +134,8 @@ export class TicketController {
   })
   async findById(
     @param.path.string('id') id: string,
-    @param.filter(Ticket, {exclude: 'where'}) filter?: FilterExcludingWhere<Ticket>
+    @param.filter(Ticket, {exclude: 'where'})
+    filter?: FilterExcludingWhere<Ticket>,
   ): Promise<Ticket> {
     return this.ticketRepository.findById(id, filter);
   }
