@@ -105,7 +105,7 @@ export class TicketController {
     },
   })
   async findById(
-    @param.path.number('id') id: number,
+    @param.path.string('id') id: string,
     @param.filter(Ticket, {exclude: 'where'}) filter?: FilterExcludingWhere<Ticket>
   ): Promise<Ticket> {
     return this.ticketRepository.findById(id, filter);
@@ -116,7 +116,7 @@ export class TicketController {
     description: 'Ticket PATCH success',
   })
   async updateById(
-    @param.path.number('id') id: number,
+    @param.path.string('id') id: string,
     @requestBody({
       content: {
         'application/json': {
@@ -134,7 +134,7 @@ export class TicketController {
     description: 'Ticket PUT success',
   })
   async replaceById(
-    @param.path.number('id') id: number,
+    @param.path.string('id') id: string,
     @requestBody() ticket: Ticket,
   ): Promise<void> {
     await this.ticketRepository.replaceById(id, ticket);
@@ -144,7 +144,7 @@ export class TicketController {
   @response(204, {
     description: 'Ticket DELETE success',
   })
-  async deleteById(@param.path.number('id') id: number): Promise<void> {
+  async deleteById(@param.path.string('id') id: string): Promise<void> {
     await this.ticketRepository.deleteById(id);
   }
 }

@@ -3,12 +3,12 @@ import {Entity, model, property} from '@loopback/repository';
 @model()
 export class Ticket extends Entity {
   @property({
-    type: 'number',
+    type: 'string',
     id: true,
     generated: true,
   })
-  id?: number;
-
+  id?: string;
+  
   @property({
     type: 'string',
     required: true,
@@ -18,12 +18,18 @@ export class Ticket extends Entity {
   @property({
     type: 'string',
     required: true,
+    jsonSchema: {
+      enum: ['Low', 'Medium', 'High', 'Critical'],
+    },
   })
   priority: string;
 
   @property({
     type: 'string',
     required: true,
+    jsonSchema: {
+      enum: ['Open', 'In Progress', 'Resolved', 'Closed'],
+    },
   })
   status: string;
 
@@ -41,6 +47,12 @@ export class Ticket extends Entity {
   @property({
     type: 'array',
     itemType: 'string',
+    jsonSchema: {
+      items: {
+        enum: ['Bug', 'Feature', 'Documentation', 'Enhancement', 'Question', 'Frontend', 'Backend', 'API', 'UI', 'UX'],
+      },
+      uniqueItems: true,
+    },
   })
   tags?: string[];
 
