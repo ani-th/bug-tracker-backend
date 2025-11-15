@@ -1,4 +1,5 @@
-import {Entity, model, property} from '@loopback/repository';
+import {Entity, model, property, hasMany} from '@loopback/repository';
+import {Ticket} from './ticket.model';
 
 @model()
 export class User extends Entity {
@@ -21,6 +22,8 @@ export class User extends Entity {
   })
   email: string;
 
+  @hasMany(() => Ticket)
+  tickets: Ticket[];
 
   constructor(data?: Partial<User>) {
     super(data);

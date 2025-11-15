@@ -1,4 +1,5 @@
-import {Entity, model, property} from '@loopback/repository';
+import {Entity, model, property, belongsTo} from '@loopback/repository';
+import {User} from './user.model';
 
 @model()
 export class Ticket extends Entity {
@@ -8,7 +9,7 @@ export class Ticket extends Entity {
     generated: true,
   })
   id?: string;
-  
+
   @property({
     type: 'string',
     required: true,
@@ -35,27 +36,17 @@ export class Ticket extends Entity {
 
   @property({
     type: 'string',
-    required: true,
-  })
-  userId: string;
-
-  @property({
-    type: 'string',
   })
   description?: string;
 
   @property({
     type: 'array',
     itemType: 'string',
-    jsonSchema: {
-      items: {
-        enum: ['Bug', 'Feature', 'Documentation', 'Enhancement', 'Question', 'Frontend', 'Backend', 'API', 'UI', 'UX'],
-      },
-      uniqueItems: true,
-    },
   })
   tags?: string[];
 
+  @belongsTo(() => User)
+  userId: string;
 
   constructor(data?: Partial<Ticket>) {
     super(data);
