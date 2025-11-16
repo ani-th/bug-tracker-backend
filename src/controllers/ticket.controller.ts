@@ -20,6 +20,9 @@ import {
 } from '@loopback/rest';
 import {Ticket} from '../models';
 import {TicketRepository} from '../repositories';
+import { authenticate } from '@loopback/authentication';
+import { SecurityBindings, securityId, UserProfile } from '@loopback/security';
+import { inject } from '@loopback/core';
 
 export class TicketController {
   private validateTags(tags?: string[]) {
@@ -57,6 +60,7 @@ export class TicketController {
     public ticketRepository: TicketRepository,
   ) {}
 
+  @authenticate('jwt')
   @post('/tickets')
   @response(200, {
     description: 'Ticket model instance',
@@ -68,15 +72,18 @@ export class TicketController {
         'application/json': {
           schema: getModelSchemaRef(Ticket, {
             title: 'NewTicket',
-            exclude: ['id'],
+            exclude: ['id', 'userId'],
           }),
         },
       },
     })
-    ticket: Omit<Ticket, 'id'>,
+    ticket: Omit<Ticket, 'id' | 'userId'>,
+    @inject(SecurityBindings.USER)
+    currentUserProfile: UserProfile,
   ): Promise<Ticket> {
     this.validateTags(ticket.tags);
-    return this.ticketRepository.create(ticket);
+    const userTicket = {...ticket, userId: currentUserProfile[securityId]};
+    return this.ticketRepository.create(userTicket);
   }
 
   @get('/tickets/count')

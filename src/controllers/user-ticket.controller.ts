@@ -6,27 +6,25 @@ import {
   Where,
 } from '@loopback/repository';
 import {
-  del,
   get,
   getModelSchemaRef,
-  getWhereSchemaFor,
   param,
-  patch,
-  post,
-  requestBody,
+  response,
 } from '@loopback/rest';
-import {
-  User,
-  Ticket,
-} from '../models';
-import {UserRepository} from '../repositories';
+import {User, Ticket} from '../models';
+import {TicketRepository, UserRepository} from '../repositories';
+import {SecurityBindings, securityId, UserProfile} from '@loopback/security';
+import {inject} from '@loopback/core';
+import {authenticate} from '@loopback/authentication';
 
 export class UserTicketController {
   constructor(
     @repository(UserRepository) protected userRepository: UserRepository,
-  ) { }
+    @repository(TicketRepository) protected ticketRepository: TicketRepository,
+  ) {}
 
-  @get('/users/{id}/tickets', {
+  @authenticate('jwt')
+  @get('/users/tickets', {
     responses: {
       '200': {
         description: 'Array of User has many Ticket',
@@ -39,72 +37,29 @@ export class UserTicketController {
     },
   })
   async find(
-    @param.path.string('id') id: string,
+    @inject(SecurityBindings.USER)
+    currentUserProfile: UserProfile,
     @param.query.object('filter') filter?: Filter<Ticket>,
   ): Promise<Ticket[]> {
-    return this.userRepository.tickets(id).find(filter);
+    return this.userRepository
+      .tickets(currentUserProfile[securityId])
+      .find(filter);
   }
 
-  @post('/users/{id}/tickets', {
-    responses: {
-      '200': {
-        description: 'User model instance',
-        content: {'application/json': {schema: getModelSchemaRef(Ticket)}},
-      },
-    },
+  @authenticate('jwt')
+  @get('/users/tickets/count')
+  @response(200, {
+    description: 'User model count',
+    content: {'application/json': {schema: CountSchema}},
   })
-  async create(
-    @param.path.string('id') id: typeof User.prototype.id,
-    @requestBody({
-      content: {
-        'application/json': {
-          schema: getModelSchemaRef(Ticket, {
-            title: 'NewTicketInUser',
-            exclude: ['id'],
-            optional: ['userId']
-          }),
-        },
-      },
-    }) ticket: Omit<Ticket, 'id'>,
-  ): Promise<Ticket> {
-    return this.userRepository.tickets(id).create(ticket);
-  }
-
-  @patch('/users/{id}/tickets', {
-    responses: {
-      '200': {
-        description: 'User.Ticket PATCH success count',
-        content: {'application/json': {schema: CountSchema}},
-      },
-    },
-  })
-  async patch(
-    @param.path.string('id') id: string,
-    @requestBody({
-      content: {
-        'application/json': {
-          schema: getModelSchemaRef(Ticket, {partial: true}),
-        },
-      },
-    })
-    ticket: Partial<Ticket>,
-    @param.query.object('where', getWhereSchemaFor(Ticket)) where?: Where<Ticket>,
+  async count(
+    @inject(SecurityBindings.USER)
+    currentUserProfile: UserProfile,
+    @param.where(User) where?: Where<User>,
   ): Promise<Count> {
-    return this.userRepository.tickets(id).patch(ticket, where);
-  }
+    const userId = currentUserProfile[securityId];
+    const whereWithUser = {...where, userId};
 
-  @del('/users/{id}/tickets', {
-    responses: {
-      '200': {
-        description: 'User.Ticket DELETE success count',
-        content: {'application/json': {schema: CountSchema}},
-      },
-    },
-  })
-  async delete(
-    @param.path.string('id') id: string,
-    @param.query.object('where', getWhereSchemaFor(Ticket)) where?: Where<Ticket>,
-  ): Promise<Count> {
-    return this.userRepository.tickets(id).delete(where);
+    return this.ticketRepository.count(whereWithUser);
   }
 }
