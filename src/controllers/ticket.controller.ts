@@ -20,9 +20,9 @@ import {
 } from '@loopback/rest';
 import {Ticket} from '../models';
 import {TicketRepository} from '../repositories';
-import { authenticate } from '@loopback/authentication';
-import { SecurityBindings, securityId, UserProfile } from '@loopback/security';
-import { inject } from '@loopback/core';
+import {authenticate} from '@loopback/authentication';
+import {SecurityBindings, securityId, UserProfile} from '@loopback/security';
+import {inject} from '@loopback/core';
 
 export class TicketController {
   private validateTags(tags?: string[]) {

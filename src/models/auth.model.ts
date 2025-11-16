@@ -18,8 +18,8 @@ export class Auth extends Model {
     type: 'string',
     required: true,
     jsonSchema: {
-      minLength: 8
-    }
+      minLength: 8,
+    },
   })
   password: string;
 

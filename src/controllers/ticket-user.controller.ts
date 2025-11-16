@@ -1,22 +1,13 @@
-import {
-  repository,
-} from '@loopback/repository';
-import {
-  param,
-  get,
-  getModelSchemaRef,
-} from '@loopback/rest';
-import {
-  Ticket,
-  User,
-} from '../models';
+import {repository} from '@loopback/repository';
+import {param, get, getModelSchemaRef} from '@loopback/rest';
+import {Ticket, User} from '../models';
 import {TicketRepository} from '../repositories';
 
 export class TicketUserController {
   constructor(
     @repository(TicketRepository)
     public ticketRepository: TicketRepository,
-  ) { }
+  ) {}
 
   @get('/tickets/{id}/user', {
     responses: {

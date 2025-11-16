@@ -8,7 +8,7 @@ const config = {
   database: 'bug-tracker',
   username: 'admin',
   password: 'password',
-  modelIndex: ''
+  modelIndex: '',
 };
 
 // Observe application's life cycle to disconnect the datasource when
@@ -16,8 +16,10 @@ const config = {
 // gracefully. The `stop()` method is inherited from `juggler.DataSource`.
 // Learn more at https://loopback.io/doc/en/lb4/Life-cycle.html
 @lifeCycleObserver('datasource')
-export class CouchdbDataSource extends juggler.DataSource
-  implements LifeCycleObserver {
+export class CouchdbDataSource
+  extends juggler.DataSource
+  implements LifeCycleObserver
+{
   static dataSourceName = 'couchdb';
   static readonly defaultConfig = config;
 

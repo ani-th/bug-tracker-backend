@@ -5,12 +5,7 @@ import {
   repository,
   Where,
 } from '@loopback/repository';
-import {
-  get,
-  getModelSchemaRef,
-  param,
-  response,
-} from '@loopback/rest';
+import {get, getModelSchemaRef, param, response} from '@loopback/rest';
 import {User, Ticket} from '../models';
 import {TicketRepository, UserRepository} from '../repositories';
 import {SecurityBindings, securityId, UserProfile} from '@loopback/security';
