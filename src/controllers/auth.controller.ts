@@ -9,7 +9,7 @@ import {
 } from '@loopback/rest';
 import {UserRepository} from '../repositories';
 import {Auth, User} from '../models';
-import {authenticate} from '@loopback/authentication';
+import {authenticate, TokenService} from '@loopback/authentication';
 import {SecurityBindings, securityId, UserProfile} from '@loopback/security';
 import {TokenServiceBindings} from '@loopback/authentication-jwt';
 import {inject} from '@loopback/core';
@@ -20,7 +20,7 @@ export class AuthController {
     protected userRepository: UserRepository,
 
     @inject(TokenServiceBindings.TOKEN_SERVICE)
-    public jwtService: any,
+    public jwtService: TokenService,
   ) {}
 
   @post('/signup')
