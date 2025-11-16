@@ -32,6 +32,7 @@ export class User extends Entity {
 
 export interface UserRelations {
   // describe navigational properties here
+  tickets?: Ticket[];
 }
 
 export type UserWithRelations = User & UserRelations;
