@@ -22,6 +22,13 @@ export class User extends Entity {
   })
   email: string;
 
+  @property({
+    type: 'string',
+    required: true,
+    hidden: true,
+  })
+  password: string;
+
   @hasMany(() => Ticket)
   tickets: Ticket[];
 
